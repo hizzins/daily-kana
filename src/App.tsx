@@ -7,15 +7,18 @@ import Quiz from "./screens/Quiz";
 import Stats from "./screens/Stats";
 import { type StorageEnv, detectStorage } from "./storage-guard";
 
+/** 화면에서 고르는 모드. 듣기는 문장 전용 연습이라 카드(상자)가 없다 — db 의 Mode 에는 넣지 않는다. */
+export type ViewMode = Mode | "listen";
+
 export type Screen =
   | { name: "home" }
-  | { name: "quiz"; level: Level; deck: Deck; mode: Mode; only?: string[] }
+  | { name: "quiz"; level: Level; deck: Deck; mode: ViewMode; only?: string[] }
   | { name: "stats" }
   | { name: "about" };
 
 export interface Settings {
   deck: Deck;
-  mode: Mode;
+  mode: ViewMode;
   newPerDay: number;
 }
 
@@ -26,7 +29,7 @@ export default function App() {
   const [error, setError] = useState("");
   const [settings, setSettingsState] = useState<Settings>(() => ({
     deck: readSetting<Deck>("deck", "word"),
-    mode: readSetting<Mode>("mode", "kana"),
+    mode: readSetting<ViewMode>("mode", "kana"),
     newPerDay: readSetting("newPerDay", DEFAULT_NEW_PER_DAY),
   }));
 

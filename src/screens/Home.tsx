@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { Screen, Settings } from "../App";
+import type { Screen, Settings, ViewMode } from "../App";
 import { LEVELS, type Manifest, OFFLINE_HINT, loadLevel, loadSentences, readSetting, writeSetting } from "../data";
 import { type Level, type ReviewDb, cardMode, isMastered, localDay } from "../db";
 import { type Notice, type StorageEnv, homeNotice } from "../storage-guard";
@@ -11,7 +11,10 @@ interface Row {
   total: number;
   mastered: number;
   due: number;
+  practice?: boolean; // 듣기: 기록이 없는 연습이라 진도·복습 수가 없다
 }
+
+const MODE_NAME: Record<ViewMode, string> = { kana: "가나로 보기", kanji: "한자로 보기", listen: "듣기" };
 
 /** 레벨 선택. 칸마다 지금 단어/문장·모드 기준 진도(익힘/전체)와 오늘 복습 수. 데이터가 없는 레벨은 "준비 중". */
 export default function Home(props: {
@@ -23,7 +26,8 @@ export default function Home(props: {
   go: (s: Screen) => void;
 }) {
   const { manifest, db, storage, settings, onSettings, go } = props;
-  const { deck, mode } = settings;
+  const { deck } = settings;
+  const mode: ViewMode = deck === "word" && settings.mode === "listen" ? "kana" : settings.mode; // 듣기는 문장만
   const isReady = (level: Level) => !!manifest[level]?.ready && (deck === "word" || !!manifest[level]?.sentences);
   const [rows, setRows] = useState<Row[] | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -52,8 +56,12 @@ export default function Home(props: {
     Promise.all(
       LEVELS.map(async (level): Promise<Row> => {
         if (!isReady(level)) return { level, ready: false, total: 0, mastered: 0, due: 0 };
-        const cm = cardMode(deck, mode);
         try {
+          if (mode === "listen") {
+            const total = (await loadSentences(level)).length;
+            return { level, ready: true, practice: true, total, mastered: 0, due: 0 };
+          }
+          const cm = cardMode(deck, mode);
           const [cards, due, entries] = await Promise.all([
             db.cards(level, cm), db.dueCount(level, cm, today), deck === "word" ? loadLevel(level) : loadSentences(level),
           ]);
@@ -86,17 +94,17 @@ export default function Home(props: {
       <div className="segmented" role="radiogroup" aria-label="문제 종류">
         {(["word", "sentence"] as const).map((d) => (
           <button key={d} role="radio" aria-checked={deck === d} className={deck === d ? "on" : ""}
-            onClick={() => onSettings({ ...settings, deck: d })}>
+            onClick={() => onSettings({ ...settings, deck: d, mode: d === "word" && mode === "listen" ? "kana" : mode })}>
             {d === "word" ? "단어" : "문장"}
           </button>
         ))}
       </div>
 
       <div className="segmented" role="radiogroup" aria-label="보기 모드">
-        {(["kana", "kanji"] as const).map((m) => (
+        {(deck === "sentence" ? (["kana", "kanji", "listen"] as const) : (["kana", "kanji"] as const)).map((m) => (
           <button key={m} role="radio" aria-checked={mode === m} className={mode === m ? "on" : ""}
             onClick={() => onSettings({ ...settings, mode: m })}>
-            {m === "kana" ? "가나로 보기" : "한자로 보기"}
+            {MODE_NAME[m]}
           </button>
         ))}
       </div>
@@ -106,7 +114,9 @@ export default function Home(props: {
           <li key={r.level}>
             <button className="level" disabled={!r.ready} onClick={() => go({ name: "quiz", level: r.level, deck, mode })}>
               <span className="level-name">{r.level.toUpperCase()}</span>
-              {r.ready ? (
+              {r.ready && r.practice ? (
+                <span className="level-progress">문장 {r.total}개 · 듣고 뜻 적기 연습(기록 없음)</span>
+              ) : r.ready ? (
                 <>
                   <span className="level-progress">익힘 {r.mastered} / {r.total}</span>
                   <span className={r.due ? "badge" : "badge quiet"}>오늘 복습 {r.due}</span>
