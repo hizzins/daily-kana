@@ -12,10 +12,10 @@
   "sentences": 100
  },
  "n3": {
-  "ready": false,
-  "kana": 0,
-  "kanji": 0,
-  "sentences": 0
+  "ready": true,
+  "kana": 1650,
+  "kanji": 1437,
+  "sentences": 100
  },
  "n2": {
   "ready": false,
