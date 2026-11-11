@@ -356,13 +356,15 @@ function build(allowPartial: boolean): boolean {
     return false;
   }
 
-  // 문장은 그 레벨 단어 데이터로 문장 속 단어를 찾으므로 단어가 준비된 레벨만 만든다.
+  // 문장은 단어 데이터로 문장 속 단어를 찾으므로 단어가 준비된 레벨만 만든다.
   const sentences: Partial<Record<Level, SentenceEntry[]>> = {};
   let sentenceProblems = 0;
   for (const level of LEVELS) {
     const path = join(SENTENCE_DIR, `${level}.json`);
     if (!existsSync(path) || !out[level]) continue;
-    const r = buildSentences(readJson<RawSentence[]>(path), out[level]!);
+    // 문장 속 단어는 그 레벨과 아래 레벨 단어에서 찾는다(N4 문장은 N5 단어도 쓴다).
+    const vocab = LEVELS.slice(0, LEVELS.indexOf(level) + 1).flatMap((l) => out[l] ?? []);
+    const r = buildSentences(readJson<RawSentence[]>(path), vocab);
     for (const p of r.problems) console.error(`  [sentence] ${level} #${p.n} ${p.ja} ${p.detail}`);
     sentenceProblems += r.problems.length;
     sentences[level] = r.out;

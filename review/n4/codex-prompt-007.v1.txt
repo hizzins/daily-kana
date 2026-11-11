@@ -1,0 +1,52 @@
+You are reviewing Korean meaning data for a Japanese vocabulary quiz app (JLPT N4). Korean learners type the meaning in Korean; the answer is graded correct only if it matches ko_primary or one item of ko_accept after normalization (remove spaces, remove parenthesized text, strip a trailing "하다", lowercase Latin). No other fuzzy matching.
+
+Judge each item AGAINST THE GENERATION GUIDELINE BELOW, not only against the English gloss. The English gloss lists one sense; the guideline allows other senses that THIS SAME Japanese word (same spelling and reading) commonly has in everyday use. Do not flag those. Meanings of a different word that happens to share the reading are handled elsewhere by the app (homophones) — do not ask to add them.
+
+For EVERY item judge:
+(a) primary_wrong: is ko_primary an incorrect or misleading Korean meaning for this Japanese word? true/false
+(b) missing: common Korean answers a learner would naturally type for this word that are NOT accepted after normalization and that the guideline says should be included. Max 4. Empty if none.
+(c) inappropriate: items in ko_accept that the guideline says must NOT be included (another word's meaning, too broad/hypernym, transitive/intransitive mix-up, different part of speech changing the meaning, rare/nonstandard). Empty if none.
+Add a short Korean note (max 60 chars) only when something is flagged.
+
+Do not read or modify any files. Do not run tools. Answer directly.
+Output ONLY a JSON array, one object per item, in input order:
+{"n":<n>,"id":"<id>","primary_wrong":bool,"missing":[...],"inappropriate":[...],"note":"..."}
+
+GENERATION GUIDELINE:
+# 한국어 뜻 생성 지침 (gen-ko.prompt.md) v4
+
+OpenJLPT 단어(word, reading, 영어 meanings, pos)마다 `ko_primary` 1개와 `ko_accept[]`를 만든다.
+앱은 입력을 정규화(공백 제거, 괄호와 그 안 제거, 끝 "하다" 제거, 영문 소문자)한 뒤 **목록과 정확히 일치할 때만** 정답으로 본다. 그 밖의 유사 일치는 없다. 그래서 학습자가 자연스럽게 칠 형태는 목록에 직접 들어 있어야 한다.
+
+## ko_primary
+- 이 일본어 단어에 가장 자연스러운 한국어 하나.
+- 명사는 명사, 동사·い형용사는 기본형(가깝다), な형용사는 "~하다"(조용하다).
+- 인사·표현은 가장 흔한 존댓말 형태(죄송합니다, 잘 먹겠습니다).
+
+## ko_accept — 넣는 것
+1. **흔한 동의어**: 학습자가 이 단어 뜻으로 먼저 떠올릴 말(신발/구두, 채소/야채, 아이/어린이/어린아이).
+2. **활용형** (동사·형용사): 반말 어미형(가까워), 해요체(가까워요), 관형형(가까운). 기본형이 ko_primary가 아니면 기본형도 넣는다.
+3. **하다 구문**: "X하다" 뜻이면 "X를 하다"/"X을 하다"(샤워를 하다, 전화를 하다)도 넣는다. 정규화가 끝 "하다"만 떼므로 "X를"은 따로 맞춰야 한다.
+4. **흔한 구 표현**: 뜻이 구로 더 자연스러우면 구도 넣는다(시간이 걸리다, 돈이 들다, 전화를 걸다, 전화 걸다).
+5. **인사·표현의 높임 변형**: 합쇼체·해요체·반말(죄송합니다/죄송해요/미안해요/미안해).
+6. **같은 단어의 다른 흔한 뜻** (한국어로 옮길 때 관용적으로 쓰는 말 포함 — 薬を飲む 약을 먹다라서 飲む에 먹다): 영어 뜻에 하나만 있어도, **같은 표기·읽기의 이 단어가** 일상에서 흔히 그 뜻으로 쓰이면 넣는다(マッチ 성냥·경기, たいへん 매우·큰일, 年 해·나이, 昼 낮·점심). 다른 한자로 쓰는 별개 단어의 뜻은 넣지 않는다.
+7. **수량·반복 표현**: 고유어 수사는 아라비아 숫자+개도 넣는다(九つ 아홉·9개). "매~" 단어는 "~마다"도 넣는다(毎朝 매일 아침·아침마다).
+
+## 넣지 않는 것
+- 다른 일본어 단어의 뜻(동음이의어 뜻은 앱이 homophones로 따로 처리한다).
+- 다른 뜻과 헷갈릴 만큼 넓은 말(差す에 "쓰다" 단독 — 書く와 혼동).
+- **상위어·넓은 말**: 뜻의 핵심이 빠지는 말(妹에 동생, 声에 소리, ワイシャツ에 셔츠, 低い에 작다, 二人에 둘).
+- **자동사↔타동사 혼동**: 開く(あく, 열리다)에 열다, 始まる(시작되다)에 시작하다, 曲がる(돌다·구부러지다)에 꺾다, 消える(꺼지다)에 끄다.
+- **품사가 바뀌어 다른 뜻이 되는 말**: 古い에 옛날, 半에 30분. 반대로 **뜻이 같은 품사 변형은 넣는다**(危ない 위험하다·위험, 嫌い 싫어하다·싫음, 晴れ 맑음·맑다, 始まる 시작되다·시작) — 학습자가 뜻을 알면 자연스럽게 칠 형태다.
+- **다른 단어의 뜻**: 같은 읽기의 다른 단어(帰る 돌아가다 ≠ 帰ってくる 돌아오다, 黄色い 노랗다 ≠ 黄色 노란색), 다른 한자 단어(つける의 付ける 붙이다는 같은 단어로 본다).
+- **잘 안 쓰는 말·어색한 말**: 문어·옛말(벗, 변소), 직역 인사(좋은 저녁, 처음 뵙겠어요).
+- 잘 쓰지 않거나 비표준인 말(후후년).
+- `/`, `,`, 가나·한자. 허용 문자는 한글·영문·숫자·공백·`-`·`·`.
+- 정규화 후 같은 문자열이 되는 중복(넣어도 무해하지만 줄인다).
+
+## 출력
+`{ "<id>": { "ko_primary": "...", "ko_accept": ["...", ...] } }` — 그 묶음의 모든 id를 빠짐없이.
+
+
+ITEMS:
+[{"n": 1, "id": "fa8716c349", "word": "揺れる", "reading": "ゆれる", "en": ["to shake", "to sway"], "pos": ["v1", "vi"], "ko_primary": "흔들리다", "ko_accept": ["흔들려", "흔들려요", "흔들리는", "요동치다"]}, {"n": 2, "id": "7c9d2c46eb", "word": "用", "reading": "よう", "en": ["use"], "pos": ["n"], "ko_primary": "볼일", "ko_accept": ["용무", "용건", "용도"]}, {"n": 3, "id": "cbb67e1b4d", "word": "用意", "reading": "ようい", "en": ["preparation"], "pos": ["n", "vs", "vt"], "ko_primary": "준비", "ko_accept": ["준비해", "준비해요", "준비를 하다", "준비하는", "채비", "마련"]}, {"n": 4, "id": "c64fff23ae", "word": "用事", "reading": "ようじ", "en": ["things to do"], "pos": ["n"], "ko_primary": "볼일", "ko_accept": ["용무", "용건"]}, {"n": 5, "id": "cd96cff1ab", "word": "汚れる", "reading": "よごれる", "en": ["to get dirty"], "pos": ["v1", "vi"], "ko_primary": "더러워지다", "ko_accept": ["더러워져", "더러워져요", "더러워지는", "지저분해지다", "때가 묻다", "때 묻다", "오염되다"]}, {"n": 6, "id": "de815ae4e6", "word": "予習", "reading": "よしゅう", "en": ["preparation for a lesson"], "pos": ["n", "vs", "vt"], "ko_primary": "예습", "ko_accept": ["예습해", "예습해요", "예습을 하다", "예습하는"]}, {"n": 7, "id": "a9fe0e98c1", "word": "予定", "reading": "よてい", "en": ["arrangement"], "pos": ["n", "vs", "vt"], "ko_primary": "예정", "ko_accept": ["계획", "일정", "스케줄"]}, {"n": 8, "id": "ed37fe04b5", "word": "予約", "reading": "よやく", "en": ["reservation"], "pos": ["n", "vs", "vt"], "ko_primary": "예약", "ko_accept": ["예약해", "예약해요", "예약을 하다", "예약하는"]}, {"n": 9, "id": "7ffceb4055", "word": "寄る", "reading": "よる", "en": ["to visit"], "pos": ["v5r", "vi"], "ko_primary": "들르다", "ko_accept": ["들러", "들러요", "들르는", "다가가다", "다가가", "다가가요", "다가가는", "가까이 가다"]}, {"n": 10, "id": "82b0bf966f", "word": "喜ぶ", "reading": "よろこぶ", "en": ["to be delighted"], "pos": ["v5b", "vt", "vi"], "ko_primary": "기뻐하다", "ko_accept": ["기뻐해", "기뻐해요", "기뻐하는", "기쁘다", "즐거워하다"]}, {"n": 11, "id": "5f81e206e3", "word": "よろしい", "reading": "よろしい", "en": ["(respectful) OK", "all right"], "pos": ["adj-i"], "ko_primary": "좋다", "ko_accept": ["좋아", "좋아요", "좋은", "좋습니다", "괜찮다", "괜찮아", "괜찮아요", "괜찮은", "괜찮습니다"]}, {"n": 12, "id": "df83eb2b9c", "word": "理由", "reading": "りゆう", "en": ["reason"], "pos": ["n"], "ko_primary": "이유", "ko_accept": ["까닭", "사유"]}, {"n": 13, "id": "977d6bf88c", "word": "利用", "reading": "りよう", "en": ["utilization"], "pos": ["n", "vs", "vt"], "ko_primary": "이용", "ko_accept": ["이용해", "이용해요", "이용을 하다", "이용하는", "활용"]}, {"n": 14, "id": "520cc83d87", "word": "両方", "reading": "りょうほう", "en": ["both sides"], "pos": ["n", "adj-no"], "ko_primary": "양쪽", "ko_accept": ["둘 다", "양쪽 다", "양방", "쌍방", "양측"]}, {"n": 15, "id": "cd95253850", "word": "旅館", "reading": "りょかん", "en": ["Japanese hotel"], "pos": ["n"], "ko_primary": "여관", "ko_accept": ["료칸", "일본식 여관", "일본 여관"]}, {"n": 16, "id": "0989d94de1", "word": "留守", "reading": "るす", "en": ["absence"], "pos": ["n", "vs", "vt", "vi", "adj-no"], "ko_primary": "부재", "ko_accept": ["부재중", "집을 비움", "집을 비우다", "집 비움", "외출 중"]}, {"n": 17, "id": "8ff4f12975", "word": "冷房", "reading": "れいぼう", "en": ["air conditioning"], "pos": ["n", "vs", "vt"], "ko_primary": "냉방", "ko_accept": ["에어컨", "냉방 장치", "냉방기"]}, {"n": 18, "id": "bcb7922671", "word": "歴史", "reading": "れきし", "en": ["history"], "pos": ["n"], "ko_primary": "역사", "ko_accept": []}, {"n": 19, "id": "b80da200ff", "word": "レジ", "reading": "レジ", "en": ["register"], "pos": ["n"], "ko_primary": "계산대", "ko_accept": ["카운터", "레지", "금전 등록기"]}, {"n": 20, "id": "d9f9f17224", "word": "レポート", "reading": "レポート", "en": ["report"], "pos": ["n", "vs", "vt"], "ko_primary": "리포트", "ko_accept": ["레포트", "보고서", "보고"]}, {"n": 21, "id": "6926bbe9d4", "word": "連絡", "reading": "れんらく", "en": ["contact"], "pos": ["n", "vs", "vt"], "ko_primary": "연락", "ko_accept": ["연락해", "연락해요", "연락을 하다", "연락하는"]}, {"n": 22, "id": "f079ca12a7", "word": "ワープロ", "reading": "ワープロ", "en": ["word processor"], "pos": ["n"], "ko_primary": "워드 프로세서", "ko_accept": ["워드", "워프로", "문서 작성기"]}, {"n": 23, "id": "58c9a21aa1", "word": "沸かす", "reading": "わかす", "en": ["to boil", "to heat"], "pos": ["v5s", "vt"], "ko_primary": "끓이다", "ko_accept": ["끓여", "끓여요", "끓이는", "물을 끓이다", "데우다", "데워", "데워요", "데우는"]}, {"n": 24, "id": "e1641974f4", "word": "別れる", "reading": "わかれる", "en": ["to separate"], "pos": ["v1", "vi"], "ko_primary": "헤어지다", "ko_accept": ["헤어져", "헤어져요", "헤어지는", "이별하다", "이별을 하다", "이별해", "작별하다", "갈라서다"]}, {"n": 25, "id": "f7e0744822", "word": "沸く", "reading": "わく", "en": ["to boil", "to grow hot", "to get excited"], "pos": ["v5k", "vi"], "ko_primary": "끓다", "ko_accept": ["끓어", "끓어요", "끓는", "물이 끓다", "데워지다", "들끓다", "열광하다"]}, {"n": 26, "id": "ceec15828f", "word": "訳", "reading": "わけ", "en": ["meaning", "reason"], "pos": ["n"], "ko_primary": "이유", "ko_accept": ["까닭", "사정", "영문", "뜻", "의미"]}, {"n": 27, "id": "12abb2a2c6", "word": "忘れ物", "reading": "わすれもの", "en": ["lost article"], "pos": ["n"], "ko_primary": "분실물", "ko_accept": ["잊은 물건", "잊어버린 물건", "두고 온 물건", "놓고 온 물건", "잊고 온 물건", "두고 간 물건", "유실물"]}, {"n": 28, "id": "327c67b830", "word": "笑う", "reading": "わらう", "en": ["to laugh", "to smile"], "pos": ["v5u", "vi"], "ko_primary": "웃다", "ko_accept": ["웃어", "웃어요", "웃는", "비웃다"]}, {"n": 29, "id": "44a2bc7c32", "word": "割合", "reading": "わりあい", "en": ["rate", "ratio", "percentage"], "pos": ["n"], "ko_primary": "비율", "ko_accept": ["비교적", "퍼센트"]}, {"n": 30, "id": "27046b71e1", "word": "割れる", "reading": "われる", "en": ["to break"], "pos": ["v1", "vi"], "ko_primary": "깨지다", "ko_accept": ["깨져", "깨져요", "깨지는", "갈라지다", "갈라져", "갈라져요", "갈라지는", "쪼개지다"]}]
